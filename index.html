@@ -1,72 +1,231 @@
-<html><head>
-	<title>Ruby Caves</title>
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Minecraft: Web Demo Edition</title>
     <meta name="viewport" content="width=device-width">
+
     <link href="css/style.css" rel="stylesheet">
     <script src="js/jquery.js"></script>
-  </head>
-  <body>
+
+    <style>
+        #demo-timer {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            z-index: 1000;
+            background: black;
+            color: white;
+            padding: 8px;
+            font-family: Arial, sans-serif;
+            font-size: 18px;
+        }
+
+        #demo-end {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            color: white;
+            z-index: 2000;
+            font-family: Arial, sans-serif;
+            text-align: center;
+        }
+
+        #demo-end-content {
+            position: relative;
+            top: 25%;
+            margin: auto;
+            width: 80%;
+            max-width: 500px;
+        }
+
+        #demo-end h1 {
+            font-size: 28px;
+        }
+
+        #demo-end p {
+            font-size: 16px;
+            line-height: 1.5;
+        }
+
+        #demo-end button {
+            padding: 10px 20px;
+            margin: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
 <div id="body">
-<div class="sec">
-  <div class="row">
-    <canvas id="canvas" style="display:block; box-sizing:border-box; border-width:0px; padding:0; margin:0 auto; background-color: black; width:100%; height:auto;" oncontextmenu="event.preventDefault()" tabindex="-1" width="1000" height="562"></canvas>
-    <span id="logmsg" style="font-size:18px;color:#F67;"></span>
-  </div>
-</div>
-<script type="text/javascript">
-  function resizeGameCanvas() {
-    var cc_canv = $('canvas#canvas');
+    <div class="sec">
+        <div class="row">
 
-     cc_canv[0].width  = window.innerWidth;
-     cc_canv[0].height = window.innerHeight;
-	 
-	 cc_canv.focus();
-  }
-  
-  function setFocusOnClick() {
-    // Set focus on the canvas when the iframe is clicked
-    var cc_canv = $('canvas#canvas');
-    cc_canv.focus();
-  }
-  document.getElementById('canvas').addEventListener('click', setFocusOnClick);
-  
-  window.addEventListener('load', function() {
-    document.getElementById('canvas').focus();
-  });
-  
+            <canvas id="canvas"
+                style="display:block; box-sizing:border-box; border-width:0px; padding:0; margin:0 auto; background-color: black; width:100%; height:auto;"
+                oncontextmenu="event.preventDefault()"
+                tabindex="-1"
+                width="1000"
+                height="562">
+            </canvas>
 
-  var Module = {
-    preRun: [ resizeGameCanvas ],
-    postRun: [],
-    arguments: ['Singleplayer'],
-    print: function(text) {
-      if (arguments.length > 1) text = Array.prototype.slice.call(arguments).join(' ');
-      console.log(text);
-    },
-    printErr: function(text) {
-      if (arguments.length > 1) text = Array.prototype.slice.call(arguments).join(' ');
-      console.error(text);
-    },
-    canvas: (function() { return document.getElementById('canvas'); })(),
-    setStatus: function(text) {
-      console.log(text);
-      document.getElementById('logmsg').innerHTML = text;
-    },
-    totalDependencies: 0,
-    monitorRunDependencies: function(left) {
-      this.totalDependencies = Math.max(this.totalDependencies, left);
-      Module.setStatus(left ? 'Preparing... (' + (this.totalDependencies-left) + '/' + this.totalDependencies + ')' : 'All downloads complete.');
-    }
-  };
-  Module.setStatus('Downloading...');
-  window.onerror = function(msg) {
-    // TODO: do not warn on ok events like simulating an infinite loop or exitStatus
-    Module.setStatus('Exception thrown, see JavaScript console (' + msg + ')');
-    Module.setStatus = function(text) {
-      if (text) Module.printErr('[post-exception status] ' + text);
-    };
-  };
-</script>
-<script async="" type="text/javascript" src="js/ClassiCube.js"></script>
+            <span id="logmsg" style="font-size:18px;color:#F67;"></span>
+
         </div>
-    
-</body></html>
+    </div>
+
+    <div id="demo-timer">
+        Demo: <span id="timer">08:00</span>
+    </div>
+
+    <div id="demo-end">
+        <div id="demo-end-content">
+
+            <h1>Demo Over!</h1>
+
+            <p>
+                You have reached the end of the Minecraft Demo.
+                Thank you for playing!
+            </p>
+
+            <p>
+                The full version of Minecraft offers unlimited
+                gameplay, more worlds and many more possibilities.
+                Buy Minecraft to experience the complete game!
+            </p>
+
+            <button onclick="buyMinecraft()">
+                Buy Minecraft
+            </button>
+
+            <button onclick="newDemoWorld()">
+                New demo World
+            </button>
+
+        </div>
+    </div>
+
+<script type="text/javascript">
+
+    function resizeGameCanvas() {
+        var cc_canv = $('canvas#canvas');
+
+        cc_canv[0].width = window.innerWidth;
+        cc_canv[0].height = window.innerHeight;
+
+        cc_canv.focus();
+    }
+
+    function setFocusOnClick() {
+        var cc_canv = $('canvas#canvas');
+        cc_canv.focus();
+    }
+
+    document.getElementById('canvas').addEventListener('click', setFocusOnClick);
+
+    window.addEventListener('load', function() {
+        document.getElementById('canvas').focus();
+    });
+
+
+    var Module = {
+        preRun: [ resizeGameCanvas ],
+        postRun: [],
+        arguments: ['Singleplayer'],
+        print: function(text) {
+            if (arguments.length > 1)
+                text = Array.prototype.slice.call(arguments).join(' ');
+            console.log(text);
+        },
+        printErr: function(text) {
+            if (arguments.length > 1)
+                text = Array.prototype.slice.call(arguments).join(' ');
+            console.error(text);
+        },
+        canvas: (function() {
+            return document.getElementById('canvas');
+        })(),
+        setStatus: function(text) {
+            console.log(text);
+            document.getElementById('logmsg').innerHTML = text;
+        },
+        totalDependencies: 0,
+        monitorRunDependencies: function(left) {
+            this.totalDependencies = Math.max(this.totalDependencies, left);
+            Module.setStatus(left ?
+                'Preparing... (' + (this.totalDependencies-left) + '/' + this.totalDependencies + ')' :
+                'All downloads complete.');
+        }
+    };
+
+    Module.setStatus('Downloading...');
+
+    window.onerror = function(msg) {
+        Module.setStatus('Exception thrown, see JavaScript console (' + msg + ')');
+        Module.setStatus = function(text) {
+            if (text) Module.printErr('[post-exception status] ' + text);
+        };
+    };
+
+
+    // DEMO TIMER
+
+    var demoTime = 8 * 60;
+    var timerElement = document.getElementById('timer');
+    var timerInterval;
+
+    function updateTimer() {
+        var minutes = Math.floor(demoTime / 60);
+        var seconds = demoTime % 60;
+
+        timerElement.textContent =
+            String(minutes).padStart(2, '0') + ':' +
+            String(seconds).padStart(2, '0');
+
+        if (demoTime <= 0) {
+            clearInterval(timerInterval);
+
+            document.getElementById('demo-end').style.display = 'block';
+            document.getElementById('demo-timer').style.display = 'none';
+
+            return;
+        }
+
+        demoTime--;
+    }
+
+    updateTimer();
+
+    timerInterval = setInterval(updateTimer, 1000);
+
+
+    // DEMO BUTTONS
+
+    function buyMinecraft() {
+        window.location.href = 'https://www.minecraft.net/';
+    }
+
+    function newDemoWorld() {
+
+        Object.keys(localStorage).forEach(function(key) {
+            if (key.startsWith('MinecraftDemoWeb_')) {
+                localStorage.removeItem(key);
+            }
+        });
+
+        window.location.href = '/MinecraftDemoWeb/';
+    }
+
+</script>
+
+<script async type="text/javascript" src="js/ClassiCube.js"></script>
+
+</div>
+
+</body>
+</html>
