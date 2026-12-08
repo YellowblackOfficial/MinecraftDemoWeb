@@ -1,72 +1,214 @@
-<html><head>
-	<title>ClassiCube</title>
-    <meta name="viewport" content="width=device-width">
-    <link href="css/style.css" rel="stylesheet">
-    <script src="js/jquery.js"></script>
-  </head>
-  <body>
-<div id="body">
-<div class="sec">
-  <div class="row">
-    <canvas id="canvas" style="display:block; box-sizing:border-box; border-width:0px; padding:0; margin:0 auto; background-color: black; width:100%; height:auto;" oncontextmenu="event.preventDefault()" tabindex="-1" width="1000" height="562"></canvas>
-    <span id="logmsg" style="font-size:18px;color:#F67;"></span>
-  </div>
-</div>
-<script type="text/javascript">
-  function resizeGameCanvas() {
-    var cc_canv = $('canvas#canvas');
-
-     cc_canv[0].width  = window.innerWidth;
-     cc_canv[0].height = window.innerHeight;
-	 
-	 cc_canv.focus();
-  }
-  
-  function setFocusOnClick() {
-    // Set focus on the canvas when the iframe is clicked
-    var cc_canv = $('canvas#canvas');
-    cc_canv.focus();
-  }
-  document.getElementById('canvas').addEventListener('click', setFocusOnClick);
-  
-  window.addEventListener('load', function() {
-    document.getElementById('canvas').focus();
-  });
-  
-
-  var Module = {
-    preRun: [ resizeGameCanvas ],
-    postRun: [],
-    arguments: ['Singleplayer'],
-    print: function(text) {
-      if (arguments.length > 1) text = Array.prototype.slice.call(arguments).join(' ');
-      console.log(text);
-    },
-    printErr: function(text) {
-      if (arguments.length > 1) text = Array.prototype.slice.call(arguments).join(' ');
-      console.error(text);
-    },
-    canvas: (function() { return document.getElementById('canvas'); })(),
-    setStatus: function(text) {
-      console.log(text);
-      document.getElementById('logmsg').innerHTML = text;
-    },
-    totalDependencies: 0,
-    monitorRunDependencies: function(left) {
-      this.totalDependencies = Math.max(this.totalDependencies, left);
-      Module.setStatus(left ? 'Preparing... (' + (this.totalDependencies-left) + '/' + this.totalDependencies + ')' : 'All downloads complete.');
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Minecraft Education Edition</title>
+  <meta name="viewport" content="width=device-width">
+  <link href="css/style.css" rel="stylesheet">
+  <!-- Importando fontes estilo Minecraft -->
+  <link href="https://fonts.cdnfonts.com/css/minecraft-4" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+  <script src="js/jquery.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
-  };
-  Module.setStatus('Downloading...');
-  window.onerror = function(msg) {
-    // TODO: do not warn on ok events like simulating an infinite loop or exitStatus
-    Module.setStatus('Exception thrown, see JavaScript console (' + msg + ')');
-    Module.setStatus = function(text) {
-      if (text) Module.printErr('[post-exception status] ' + text);
-    };
-  };
-</script>
-<script async="" type="text/javascript" src="js/ClassiCube.js"></script>
-        </div>
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #000;
+      font-family: 'Minecraft', 'VT323', monospace;
+    }
+
+    /* Tela de Menu Inicial */
+    #mc-menu {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      /* Textura de terra repetida e escura */
+      background-image: linear-gradient(rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.72)), 
+                        url('https://static.wikia.nocookie.net/minecraft_gamepedia/images/3/3d/Dirt_%28texture%29_JE2_BE2.png');
+      background-repeat: repeat;
+      background-size: 64px 64px;
+      image-rendering: pixelated;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+
+    /* Logo do Minecraft maior */
+    #mc-logo {
+      max-width: 620px;
+      width: 90%;
+      height: auto;
+      margin-bottom: 40px;
+      filter: drop-shadow(0px 6px 4px rgba(0, 0, 0, 0.9));
+    }
+
+    /* Contêiner dos Botões */
+    .mc-buttons-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    /* Botão Estilo Minecraft */
+    .mc-button {
+      width: 400px;
+      max-width: 85%;
+      height: 44px;
+      background-color: #727272;
+      color: #E0E0E0;
+      font-family: 'Minecraft', 'VT323', monospace;
+      font-size: 18px;
+      letter-spacing: 1px;
+      text-shadow: 2px 2px 0px #383838;
+      border: 2px solid #000000;
+      /* Bordas internas 3D típicas do Minecraft */
+      box-shadow: inset 2px 2px 0px #A8A8A8, inset -2px -4px 0px #545454;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .mc-button:hover:not(:disabled) {
+      background-color: #7E88BF;
+      color: #FFFFA0;
+      text-shadow: 2px 2px 0px #3F3F28;
+      box-shadow: inset 2px 2px 0px #BDC6FF, inset -2px -4px 0px #59639A;
+    }
+
+    .mc-button:active:not(:disabled) {
+      box-shadow: inset 2px 2px 0px #545454, inset -2px -2px 0px #A8A8A8;
+    }
+
+    /* Estilo de Botão Desativado (Padrão Minecraft) */
+    .mc-button:disabled {
+      background-color: #2C2C2C;
+      color: #7E7E7E;
+      text-shadow: 2px 2px 0px #1A1A1A;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    /* Mensagem de status de carregamento */
+    #logmsg {
+      position: fixed;
+      bottom: 15px;
+      left: 15px;
+      font-family: 'Minecraft', 'VT323', monospace;
+      font-size: 20px;
+      color: #F67;
+      z-index: 10;
+      text-shadow: 2px 2px 0 #000;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Menu Inicial -->
+  <div id="mc-menu">
+    <img id="mc-logo" src="https://www.educationworld.com/sites/default/files/styles/opengraph_image/public/minecraft.png?itok=Utem12bY" alt="Minecraft Logo">
     
-</body></html>
+    <div class="mc-buttons-container">
+      <button id="btn-singleplayer" class="mc-button">Singleplayer</button>
+      <button id="btn-multiplayer" class="mc-button" disabled>Multiplayer</button>
+      <button id="btn-options" class="mc-button" disabled>Options</button>
+    </div>
+  </div>
+
+  <!-- Área do Jogo -->
+  <div id="body" style="display: none;">
+    <div class="sec">
+      <div class="row">
+        <canvas id="canvas" style="display:block; box-sizing:border-box; border-width:0px; padding:0; margin:0 auto; background-color: black; width:100%; height:auto;" oncontextmenu="event.preventDefault()" tabindex="-1" width="1000" height="562"></canvas>
+        <span id="logmsg"></span>
+      </div>
+    </div>
+  </div>
+
+  <script type="text/javascript">
+    function resizeGameCanvas() {
+      var cc_canv = $('canvas#canvas');
+      cc_canv[0].width  = window.innerWidth;
+      cc_canv[0].height = window.innerHeight;
+      cc_canv.focus();
+    }
+
+    function setFocusOnClick() {
+      var cc_canv = $('canvas#canvas');
+      cc_canv.focus();
+    }
+
+    document.getElementById('canvas').addEventListener('click', setFocusOnClick);
+    window.addEventListener('resize', resizeGameCanvas);
+
+    // Configuração do Module do Emscripten / ClassiCube
+    var Module = {
+      preRun: [ resizeGameCanvas ],
+      postRun: [],
+      arguments: ['Singleplayer'],
+      print: function(text) {
+        if (arguments.length > 1) text = Array.prototype.slice.call(arguments).join(' ');
+        console.log(text);
+      },
+      printErr: function(text) {
+        if (arguments.length > 1) text = Array.prototype.slice.call(arguments).join(' ');
+        console.error(text);
+      },
+      canvas: (function() { return document.getElementById('canvas'); })(),
+      setStatus: function(text) {
+        console.log(text);
+        document.getElementById('logmsg').innerHTML = text;
+        // Esconde a mensagem de status quando terminar de carregar
+        if (text === 'All downloads complete.' || text === '') {
+          setTimeout(function() {
+            document.getElementById('logmsg').style.display = 'none';
+          }, 1500);
+        }
+      },
+      totalDependencies: 0,
+      monitorRunDependencies: function(left) {
+        this.totalDependencies = Math.max(this.totalDependencies, left);
+        Module.setStatus(left ? 'Preparing... (' + (this.totalDependencies-left) + '/' + this.totalDependencies + ')' : 'All downloads complete.');
+      }
+    };
+
+    window.onerror = function(msg) {
+      Module.setStatus('Exception thrown, see JavaScript console (' + msg + ')');
+      Module.setStatus = function(text) {
+        if (text) Module.printErr('[post-exception status] ' + text);
+      };
+    };
+
+    // Inicia o jogo apenas ao clicar em Singleplayer
+    document.getElementById('btn-singleplayer').addEventListener('click', function() {
+      // Esconde o menu e mostra o canvas
+      document.getElementById('mc-menu').style.display = 'none';
+      document.getElementById('body').style.display = 'block';
+      
+      resizeGameCanvas();
+      Module.setStatus('Downloading...');
+
+      // Carrega o script principal do ClassiCube dinamicamente
+      var script = document.createElement('script');
+      script.type = 'text/javascript';
+      script.async = true;
+      script.src = 'js/ClassiCube.js';
+      document.body.appendChild(script);
+    });
+  </script>
+
+</body>
+</html>
