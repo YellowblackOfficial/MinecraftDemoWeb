@@ -1,1 +1,1 @@
-# Minecraft: Web Demo Edition
+# Minecraft: Education Edition
